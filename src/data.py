@@ -1,6 +1,13 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
+SOURCE_CLUES = [
+    r"(?i)\(?\breuters\b\)?",
+    r"(?i)featured image(\s+via)?",
+    r"(?i)pic\.twitter\.com/\S+",
+    r"(?i)https?://\S+",
+]
+
 
 def load_data(fake_path: str, true_path: str) -> pd.DataFrame:
     fake = pd.read_csv(fake_path)
@@ -25,3 +32,10 @@ def split_data(df: pd.DataFrame, seed: int = 42) -> tuple[pd.DataFrame, pd.DataF
     train_df, rest_df = train_test_split(df, test_size=0.3, stratify=df["label"], random_state=seed)
     val_df, test_df = train_test_split(rest_df, test_size=0.5, stratify=rest_df["label"], random_state=seed)
     return train_df, val_df, test_df
+
+
+def remove_source_clues(df: pd.DataFrame) -> pd.DataFrame:
+    content = df["content"]
+    for pattern in SOURCE_CLUES:
+        content = content.str.replace(pattern, " ", regex=True)
+    return df.assign(content=content)
